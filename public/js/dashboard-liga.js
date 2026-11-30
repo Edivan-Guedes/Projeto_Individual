@@ -10,99 +10,23 @@
    quantidade de Pokémon não representam registros reais do banco.
    ========================================================================== */
 
+var imagensLideres = {
+    Cheren: "../assets/imgs/lideres/Cheren_sprite.jpg",
+    Burgh: "../assets/imgs/lideres/Burgh_sprite.jpg",
+    Elesa: "../assets/imgs/lideres/Elesa_sprite.webp",
+    Clay: "../assets/imgs/lideres/Clay_sprite.jpg",
+    Skyla: "../assets/imgs/lideres/Skyla_sprite.jpg",
+    Drayden: "../assets/imgs/lideres/Drayden_sprite.png",
+    Marlon: "../assets/imgs/lideres/Marlon_sprite.png",
+    Roxie: "../assets/imgs/lideres/Roxie_sprite.png"
+};
+
 var dadosDashboard = {
+  // dados fixos definidos pela regra de negocio
   limiteLideres: 8,
-
-  // Regra de negócio definida para a Dashboard: 8 líderes × 6 Pokémon = 48.
   limitePokemon: 48,
-  pokemonCadastrados: 18, // valor simulado
-
-  lideres: [
-    {
-      id: 1,
-      nome: "Cheren",
-      cidade: "Aspertia",
-      tipo: "Normal",
-      insignia: "Básica",
-      dataCadastro: "2026-01-05", // data simulada
-      ordemCadastro: 1,           // ordem simulada de cadastro
-      vitorias: 8,                // valor simulado
-      derrotas: 5,                // valor simulado
-      sprite: "../assets/imgs/lideres/Cheren_sprite.jpg"
-    },
-    {
-      id: 2,
-      nome: "Burgh",
-      cidade: "Castelia",
-      tipo: "Inseto",
-      insignia: "Inseto",
-      dataCadastro: "2026-01-19",
-      ordemCadastro: 2,
-      vitorias: 9,
-      derrotas: 4,
-      sprite: "../assets/imgs/lideres/Burgh_sprite.jpg"
-    },
-    {
-      id: 3,
-      nome: "Elesa",
-      cidade: "Nimbasa",
-      tipo: "Elétrico",
-      insignia: "Raio",
-      dataCadastro: "2026-02-02",
-      ordemCadastro: 3,
-      vitorias: 7,
-      derrotas: 6,
-      sprite: "../assets/imgs/lideres/Elesa_sprite.webp"
-    },
-    {
-      id: 4,
-      nome: "Clay",
-      cidade: "Driftveil",
-      tipo: "Terra",
-      insignia: "Tremor",
-      dataCadastro: "2026-02-16",
-      ordemCadastro: 4,
-      vitorias: 5,
-      derrotas: 8,
-      sprite: "../assets/imgs/lideres/Clay_sprite.jpg"
-    },
-    {
-      id: 5,
-      nome: "Skyla",
-      cidade: "Mistralton",
-      tipo: "Voador",
-      insignia: "Jato",
-      dataCadastro: "2026-03-02",
-      ordemCadastro: 5,
-      vitorias: 8,
-      derrotas: 5,
-      sprite: "../assets/imgs/lideres/Skyla_sprite.jpg"
-    },
-    {
-      id: 6,
-      nome: "Drayden",
-      cidade: "Opelucid",
-      tipo: "Dragão",
-      insignia: "Lenda",
-      dataCadastro: "2026-03-16",
-      ordemCadastro: 6,
-      vitorias: 11,
-      derrotas: 3,
-      sprite: "../assets/imgs/lideres/Drayden_sprite.png"
-    },
-    {
-      id: 7,
-      nome: "Marlon",
-      cidade: "Humilau",
-      tipo: "Água",
-      insignia: "Onda",
-      dataCadastro: "2026-03-30",
-      ordemCadastro: 7,
-      vitorias: 6,
-      derrotas: 7,
-      sprite: "../assets/imgs/lideres/Marlon_sprite.png"
-    }
-  ]
+  pokemonCadastrados: 0,
+  lideres: []
 };
 
 // Guarda a instância do gráfico para permitir uma futura atualização dos dados
@@ -173,10 +97,10 @@ function preencherKpis() {
     kpiUltimoExtra.textContent = "líder cadastrado";
   } else {
     kpiPrimeiro.textContent = extremos.primeiro.nome;
-    kpiPrimeiroExtra.textContent = formatarData(extremos.primeiro.dataCadastro) + " · simulado";
+    kpiPrimeiroExtra.textContent = formatarData(extremos.primeiro.dataCadastro);
 
     kpiUltimo.textContent = extremos.ultimo.nome;
-    kpiUltimoExtra.textContent = formatarData(extremos.ultimo.dataCadastro) + " · simulado";
+    kpiUltimoExtra.textContent = formatarData(extremos.ultimo.dataCadastro);
   }
 
   // KPI de líderes: quantidade atual e limite máximo.
@@ -397,14 +321,67 @@ function renderizarGrafico() {
   });
 }
 
+function buscarLideres() {
+    fetch("/dashboard/listar")
+        .then(function (resposta) {
+            if (!resposta.ok) {
+                throw new Error("Erro ao consultar os líderes");
+            }
+
+            return resposta.json();
+        })
+        .then(function (lideres) {
+
+            // Associa cada líder à sua sprite local
+            lideres.forEach(function (lider) {
+                lider.sprite = imagensLideres[lider.nome];
+                lider.ordemCadastro = lider.id;
+                lider.dataCadastro = lider.data_registro.substring(0, 10);
+            });
+
+            console.table(lideres);
+
+            // Substitui os dados simulados pelos dados do banco
+            dadosDashboard.lideres = lideres;
+
+            // Atualiza a tabela
+            renderizarTabela();
+            preencherKpis();
+            renderizarGrafico();
+        })
+        .catch(function (erro) {
+            console.error("Erro ao buscar líderes:", erro);
+        });
+}
+
+function buscarQuantidadePokemon() {
+    fetch("/dashboard/contar-pokemon")
+        .then(function (resposta) {
+            if (!resposta.ok) {
+                throw new Error("Erro ao consultar quantidade de Pokémon");
+            }
+
+            return resposta.json();
+        })
+        .then(function (resultado) {
+            // COUNT retorna um array com um objeto
+            dadosDashboard.pokemonCadastrados = resultado[0].quantidade;
+
+            // Atualiza as KPIs
+            preencherKpis();
+        })
+        .catch(function (erro) {
+            console.error("Erro ao buscar quantidade de Pokémon:", erro);
+        });
+}
+
 /* ==========================================================================
    INICIALIZAÇÃO
    ========================================================================== */
 
 function iniciarDashboard() {
-  preencherKpis();
-  renderizarTabela();
-  renderizarGrafico();
+    buscarLideres();
+    buscarQuantidadePokemon();
 }
 
 document.addEventListener("DOMContentLoaded", iniciarDashboard);

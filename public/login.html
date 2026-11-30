@@ -9,6 +9,7 @@
     <title>LeagueScout | Login</title>
 
     <script src="./js/sessao.js"></script>
+    <script src="/js/navbar.js"></script>
 
     <link rel="stylesheet" href="./css/estilo.css">
     <link rel="stylesheet" href="./css/navbar.css">
@@ -31,7 +32,7 @@
             </div>
         </div>
         <div class="container">
-            <div class="titulo" >
+            <div class="titulo">
                 <h1>Bem-vindo à Liga.</h1>
                 <span>Sua jornada pela administração dos ginásios começa aqui</span>
             </div>
@@ -49,7 +50,9 @@
                     </div>
                     <button class="botao" onclick="entrar()">Entrar</button>
                     <div class="campo">
-                        <span class="texto-auxiliar" style="align-self: center;">Não possui uma conta? <a style="color: #E33535;text-decoration: none;" href="cadastro.html">cadastre-se</a></span>
+                        <span class="texto-auxiliar" style="align-self: center;">Não possui uma conta? <a
+                                style="color: #E33535;text-decoration: none;"
+                                href="cadastro.html">cadastre-se</a></span>
                     </div>
                 </div>
 
@@ -62,19 +65,15 @@
         </div>
     </div>
 
-    <!--footer inicio-->
-    <!--footer fim-->
-
-    <script src="/js/navbar.js"></script>
-    <script>
-        carregarNavbar();
-    </script>
 </body>
 
 </html>
 
 <script>
+    carregarNavbar();
+</script>
 
+<script>
 
     function entrar() {
         aguardar();
@@ -82,18 +81,14 @@
         var emailVar = email_input.value;
         var senhaVar = senha_input.value;
 
-        if (emailVar == "" || senhaVar == "") {
-            cardErro.style.display = "block"
-            mensagem_erro.innerHTML = "(Mensagem de erro para todos os campos em branco)";
+        // Verificação dos campos
+        if (emailVar.trim() == "" || senhaVar.trim() == "") {
+            cardErro.style.display = "block";
+            mensagem_erro.textContent = "Preencha seu e-mail e senha!";
+
             finalizarAguardar();
             return false;
         }
-        else {
-            setInterval(sumirMensagem, 5000)
-        }
-
-        console.log("FORM LOGIN: ", emailVar);
-        console.log("FORM SENHA: ", senhaVar);
 
         fetch("/usuarios/autenticar", {
             method: "POST",
@@ -116,10 +111,9 @@
                     sessionStorage.EMAIL_USUARIO = json.email;
                     sessionStorage.NOME_USUARIO = json.nome;
                     sessionStorage.ID_USUARIO = json.id;
-                    sessionStorage.AQUARIOS = JSON.stringify(json.aquarios)
 
                     setTimeout(function () {
-                        window.location = "./dashboard/cards.html";
+                        window.location = "./dashboard/liga-dashboard.html";
                     }, 1000); // apenas para exibir o loading
 
                 });
