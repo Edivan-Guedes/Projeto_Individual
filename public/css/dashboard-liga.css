@@ -135,6 +135,13 @@ body.pagina-dashboard {
   text-transform: uppercase;
 }
 
+/* Itens com rótulos mais longos ("Cadastrar Líderes" e "Cadastrar Pokémon")
+   usam fonte levemente menor para permanecerem em uma única linha. */
+.sidebar-link.rotulo-longo {
+  font-size: 15px;
+  gap: 12px;
+}
+
 .sidebar-logo:focus-visible,
 .sidebar-link:focus-visible {
   outline: 3px solid var(--dash-vermelho);

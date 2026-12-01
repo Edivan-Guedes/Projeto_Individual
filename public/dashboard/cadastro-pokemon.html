@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>League Scout | Cadastro de Pokémon</title>
+  <link rel="shortcut icon" href="../assets/icon/favicon2.ico" type="image/x-icon">
+
+  <!-- estilo.css fornece as fontes oficiais (Montserrat/Inter) e as variáveis do projeto -->
+  <link rel="stylesheet" href="../css/estilo.css">
+  <!-- dashboard-liga.css fornece a sidebar, o título e as superfícies da área administrativa -->
+  <link rel="stylesheet" href="../css/dashboard-liga.css">
+  <!-- dashboard-cadastro-lideres.css concentra os estilos do formulário, reaproveitados nesta tela -->
+  <link rel="stylesheet" href="../css/dashboard-cadastro-lideres.css">
+  <!-- estilos específicos do cadastro de Pokémon -->
+  <link rel="stylesheet" href="../css/dashboard-cadastro-pokemon.css">
+
+  <!-- validações, carga dos líderes e controle do envio -->
+  <script src="../js/cadastro-pokemon.js"></script>
+</head>
+
+<body class="pagina-dashboard">
+
+  <div class="dashboard-layout">
+
+    <!-- ================= SIDEBAR ================= -->
+    <aside class="sidebar">
+      <a class="sidebar-logo" href="../index.html" title="Voltar para a Home">
+        <img src="../assets/imgs/logotipo.png" alt="League Scout">
+      </a>
+
+      <nav class="sidebar-nav" aria-label="Navegação da dashboard">
+        <ul>
+          <li>
+            <a class="sidebar-link" href="/dashboard/liga-dashboard.html">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                <circle cx="9" cy="7" r="4"></circle>
+                <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+              </svg>
+              Líderes
+            </a>
+          </li>
+          <li>
+            <a class="sidebar-link rotulo-longo" href="/dashboard/cadastro-lideres.html">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                <circle cx="9" cy="7" r="4"></circle>
+                <path d="M19 8v6"></path>
+                <path d="M22 11h-6"></path>
+              </svg>
+              Cadastrar Líderes
+            </a>
+          </li>
+          <li>
+            <a class="sidebar-link ativo rotulo-longo" href="/dashboard/cadastro-pokemon.html"
+              aria-current="page">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                aria-hidden="true">
+                <circle cx="12" cy="12" r="9"></circle>
+                <path d="M3 12h18"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+              Cadastrar Pokémon
+            </a>
+          </li>
+        </ul>
+      </nav>
+    </aside>
+
+    <!-- ================= CONTEÚDO PRINCIPAL ================= -->
+    <main class="dashboard-main">
+
+      <header class="dashboard-header">
+        <h1 class="dashboard-titulo">
+          <span class="dashboard-titulo-barra" aria-hidden="true"></span>
+          Cadastro de Pokémon
+        </h1>
+      </header>
+
+      <section class="cadastro-lider" aria-label="Cadastro de Pokémon">
+
+        <!-- novalidate: as mensagens de validação são exibidas pelo JS da página. -->
+        <form class="cadastro-lider-card" id="form-cadastro-pokemon" novalidate>
+
+          <div class="cadastro-lider-grade">
+
+            <div class="campo-lider">
+              <label for="campo-nome">Nome</label>
+              <input type="text" id="campo-nome" name="nome" maxlength="55"
+                aria-describedby="erro-nome" autocomplete="off">
+              <span class="campo-erro" id="erro-nome" hidden></span>
+            </div>
+
+            <div class="campo-lider">
+              <label for="campo-nivel">Nível</label>
+              <input type="number" id="campo-nivel" name="nivel" min="1" max="100" step="1"
+                aria-describedby="erro-nivel">
+              <span class="campo-erro" id="erro-nivel" hidden></span>
+            </div>
+
+            <div class="campo-lider">
+              <label for="campo-tipo-primario">Tipo Primário</label>
+              <select id="campo-tipo-primario" name="tipo_primario"
+                aria-describedby="erro-tipo-primario">
+                <option value="">Selecione o tipo</option>
+                <option value="Normal">Normal</option>
+                <option value="Fogo">Fogo</option>
+                <option value="Água">Água</option>
+                <option value="Elétrico">Elétrico</option>
+                <option value="Planta">Planta</option>
+                <option value="Gelo">Gelo</option>
+                <option value="Lutador">Lutador</option>
+                <option value="Veneno">Veneno</option>
+                <option value="Terra">Terra</option>
+                <option value="Voador">Voador</option>
+                <option value="Psíquico">Psíquico</option>
+                <option value="Inseto">Inseto</option>
+                <option value="Pedra">Pedra</option>
+                <option value="Fantasma">Fantasma</option>
+                <option value="Dragão">Dragão</option>
+                <option value="Sombrio">Sombrio</option>
+                <option value="Aço">Aço</option>
+                <option value="Fada">Fada</option>
+              </select>
+              <span class="campo-erro" id="erro-tipo-primario" hidden></span>
+            </div>
+
+            <div class="campo-lider">
+              <label for="campo-tipo-secundario">Tipo Secundário</label>
+              <select id="campo-tipo-secundario" name="tipo_secundario"
+                aria-describedby="erro-tipo-secundario">
+                <option value="">Sem tipo secundário</option>
+                <option value="Normal">Normal</option>
+                <option value="Fogo">Fogo</option>
+                <option value="Água">Água</option>
+                <option value="Elétrico">Elétrico</option>
+                <option value="Planta">Planta</option>
+                <option value="Gelo">Gelo</option>
+                <option value="Lutador">Lutador</option>
+                <option value="Veneno">Veneno</option>
+                <option value="Terra">Terra</option>
+                <option value="Voador">Voador</option>
+                <option value="Psíquico">Psíquico</option>
+                <option value="Inseto">Inseto</option>
+                <option value="Pedra">Pedra</option>
+                <option value="Fantasma">Fantasma</option>
+                <option value="Dragão">Dragão</option>
+                <option value="Sombrio">Sombrio</option>
+                <option value="Aço">Aço</option>
+                <option value="Fada">Fada</option>
+              </select>
+              <span class="campo-erro" id="erro-tipo-secundario" hidden></span>
+            </div>
+
+            <div class="campo-lider">
+              <label for="campo-lider">Líder</label>
+              <!-- As opções são preenchidas pelo GET /dashboard/listar. -->
+              <select id="campo-lider" name="lider_ginasio_id" disabled
+                aria-describedby="erro-lider">
+                <option value="">Carregando líderes...</option>
+              </select>
+              <span class="campo-dica" id="dica-lider" aria-live="polite"></span>
+              <span class="campo-erro" id="erro-lider" hidden></span>
+            </div>
+
+          </div>
+
+          <!-- Área discreta para mensagens de validação e, futuramente, de sucesso. -->
+          <p class="cadastro-lider-mensagem erro" id="mensagem-formulario" role="alert" hidden></p>
+
+          <div class="cadastro-lider-acoes">
+            <button class="btn-cadastrar" type="submit" disabled>Cadastrar</button>
+            <a class="btn-cancelar" href="/dashboard/liga-dashboard.html">Cancelar</a>
+          </div>
+
+        </form>
+
+      </section>
+
+    </main>
+  </div>
+
+</body>
+
+</html>

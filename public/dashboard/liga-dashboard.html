@@ -26,7 +26,7 @@
       <nav class="sidebar-nav" aria-label="Navegação da dashboard">
         <ul>
           <li>
-            <a class="sidebar-link ativo" href="./liga-dashboard.html" aria-current="page">
+            <a class="sidebar-link ativo" href="/dashboard/liga-dashboard.html" aria-current="page">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
@@ -38,17 +38,27 @@
             </a>
           </li>
           <li>
-            <!-- Página de Pokémon ainda não existe: item desabilitado, sem rota inventada. -->
-            <span class="sidebar-link pendente" aria-disabled="true">
+            <a class="sidebar-link rotulo-longo" href="/dashboard/cadastro-lideres.html">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                <circle cx="9" cy="7" r="4"></circle>
+                <path d="M19 8v6"></path>
+                <path d="M22 11h-6"></path>
+              </svg>
+              Cadastrar Líderes
+            </a>
+          </li>
+          <li>
+            <a class="sidebar-link rotulo-longo" href="/dashboard/cadastro-pokemon.html">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                 aria-hidden="true">
                 <circle cx="12" cy="12" r="9"></circle>
                 <path d="M3 12h18"></path>
                 <circle cx="12" cy="12" r="3"></circle>
               </svg>
-              Pokémon
-              <small>em breve</small>
-            </span>
+              Cadastrar Pokémon
+            </a>
           </li>
         </ul>
       </nav>

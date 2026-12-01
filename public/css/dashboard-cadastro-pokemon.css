@@ -1,0 +1,38 @@
+/* ==========================================================================
+   LEAGUE SCOUT — CADASTRO DE POKÉMON (REQ-008)
+   Estilos específicos desta página. O cartão, a grade de duas colunas,
+   os campos, as mensagens e os botões vêm de dashboard-cadastro-lideres.css.
+   Prioridade de layout: desktop em 1920 × 1080 (zoom 100%).
+   ========================================================================== */
+
+/* Texto auxiliar abaixo do select de líder: carregamento, lista vazia ou erro. */
+.campo-dica {
+  margin-top: 6px;
+  color: var(--dash-texto-suave);
+  font-family: var(--fonte-texto);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+/* A dica só ocupa espaço quando tem conteúdo. */
+.campo-dica[hidden],
+.campo-dica:empty {
+  display: none;
+}
+
+/* O select de líder fica desabilitado durante o carregamento e em caso de falha. */
+.cadastro-lider select:disabled {
+  background-color: #f4f4f4;
+  color: #8a8a8a;
+  cursor: not-allowed;
+}
+
+/* O botão Cadastrar só é liberado quando os líderes forem carregados. */
+.btn-cadastrar:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.btn-cadastrar:disabled:hover {
+  background-color: var(--dash-vermelho);
+}
