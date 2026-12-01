@@ -1,21 +1,24 @@
 /* ============================================================
    CARROSSEL DE LÍDERES — HOME (REQ-004)
-   Dados simulados, montagem dos cards e navegação circular.
-   Não acessa banco de dados nem rotas: a lista abaixo poderá
-   ser substituída futuramente pelo retorno da API.
+
+   Os dados dos líderes são consultados pela API.
+   As imagens continuam armazenadas localmente.
+   Navegação circular entre os líderes cadastrados.
    ============================================================ */
 
 // Fonte única dos dados dos cards. Roxie não faz parte desta
 // etapa: ela será incluída depois pela simulação de cadastro.
-var lideres = [
-  { nome: "Cheren",  tipo: "Normal",   cidade: "Aspertia",   imagem: "./assets/imgs/lideres/Cheren.webp" },
-  { nome: "Burgh",   tipo: "Inseto",   cidade: "Castelia",   imagem: "./assets/imgs/lideres/Burgh.webp" },
-  { nome: "Elesa",   tipo: "Elétrico", cidade: "Nimbasa",    imagem: "./assets/imgs/lideres/Elesa.webp" },
-  { nome: "Clay",    tipo: "Terra",    cidade: "Driftveil",  imagem: "./assets/imgs/lideres/Clay.webp" },
-  { nome: "Skyla",   tipo: "Voador",   cidade: "Mistralton", imagem: "./assets/imgs/lideres/Skyla.webp" },
-  { nome: "Drayden", tipo: "Dragão",   cidade: "Opelucid",   imagem: "./assets/imgs/lideres/Drayden.webp" },
-  { nome: "Marlon",  tipo: "Água",     cidade: "Humilau",    imagem: "./assets/imgs/lideres/Marlon.webp" }
-];
+
+var imagensLideres = {
+    Cheren: "/assets/imgs/lideres/Cheren.webp",
+    Burgh: "/assets/imgs/lideres/Burgh.webp",
+    Elesa: "/assets/imgs/lideres/Elesa.webp",
+    Clay: "/assets/imgs/lideres/Clay.webp",
+    Skyla: "/assets/imgs/lideres/Skyla.webp",
+    Drayden: "/assets/imgs/lideres/Drayden.webp",
+    Marlon: "/assets/imgs/lideres/Marlon.webp",
+    Roxie: "/assets/imgs/lideres/Roxie.png"
+};
 
 // Cor temática discreta de cada tipo, usada apenas no círculo
 // ao lado do valor "Tipo". O texto continua branco para manter
@@ -37,6 +40,32 @@ var indiceAtual = 0;
 // Elementos da página preenchidos durante a inicialização.
 var palco;
 var statusCarrossel;
+
+function buscarLideres() {
+    fetch("/dashboard/listar")
+        .then(function (resposta) {
+            if (!resposta.ok) {
+                throw new Error("Erro ao consultar líderes");
+            }
+
+            return resposta.json();
+        })
+        .then(function (lideres) {
+
+            // Associa cada líder à sua imagem local
+            lideres.forEach(function (lider) {
+                lider.imagem = imagensLideres[lider.nome];
+            });
+
+            console.table(lideres);
+
+            // Inicializa o carrossel com os dados do banco
+            iniciarCarrossel(lideres);
+        })
+        .catch(function (erro) {
+            console.error("Erro ao carregar carrossel:", erro);
+        });
+}
 
 /* Guarda a lista recebida, prepara os elementos e inicia no
    primeiro líder do array (Cheren). */
@@ -188,4 +217,4 @@ function criarLinhaDado(rotulo, valor, cor) {
 }
 
 // Inicia o carrossel com os dados simulados.
-iniciarCarrossel(lideres);
+buscarLideres();

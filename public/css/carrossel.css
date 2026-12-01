@@ -4,11 +4,11 @@
    o footer nem as demais seções da Home.
    ============================================================ */
 
-/* Seção: separa visualmente o carrossel da seção "Sobre mim". */
+/* Seção do carrossel. Sem borda superior: a transição com o banner é
+   feita pelo degradê CSS (REQ-006). */
 .lideres {
   position: relative;
   padding: 64px 0 72px;
-  border-top: 1px solid #E8E8E8;
   background-color: #F7F7F7;
 }
 

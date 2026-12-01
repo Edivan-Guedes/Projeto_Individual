@@ -103,8 +103,4 @@ ORDER BY l.id;
 SELECT COUNT(*) AS total_lideres FROM lider_ginasio;
 SELECT COUNT(*) AS total_pokemon FROM pokemon;
 
--- LIMITES DE NEGÓCIO: até 8 líderes e até 6 Pokémon por líder (48 no total).
--- Esses limites devem ser verificados no back-end durante os INSERTs;
--- um CHECK de linha não consegue contar registros de outras linhas.
--- Para consultar a equipe de um líder:
--- SELECT p.* FROM pokemon p JOIN lider_ginasio l ON l.id = p.lider_ginasio_id WHERE l.nome = 'Cheren';
+select * from usuario_liga;
