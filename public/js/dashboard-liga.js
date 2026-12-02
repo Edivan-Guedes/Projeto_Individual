@@ -1,15 +1,23 @@
 /* ==========================================================================
    LEAGUE SCOUT — DASHBOARD ADMINISTRATIVA (REQ-005)
-   Dados simulados e renderização das KPIs, da tabela e do gráfico.
+   Renderização das KPIs, da tabela e do gráfico a partir dos dados reais
+   devolvidos pela API (/dashboard/listar e /dashboard/contar-pokemon).
 
-   Este arquivo é a ÚNICA fonte de dados da Dashboard. As KPIs, a tabela e o
-   gráfico são montados a partir do mesmo objeto, evitando listas duplicadas.
+   As três áreas da tela usam o mesmo array de líderes, evitando listas
+   duplicadas e divergências entre a tabela e o gráfico.
 
-   IMPORTANTE: todos os valores abaixo são SIMULADOS para demonstração
-   acadêmica. Datas, ordem de cadastro, insígnias, vitórias, derrotas e a
-   quantidade de Pokémon não representam registros reais do banco.
+   Seções:
+   - Configuração e estado
+   - Funções auxiliares
+   - KPIs
+   - Tabela de líderes
+   - Gráfico de barras horizontais (Chart.js)
+   - Requisições à API
+   - Inicialização
    ========================================================================== */
 
+// Sprites locais dos líderes. O banco guarda apenas o nome, por isso o
+// arquivo de imagem é escolhido aqui.
 var imagensLideres = {
     Cheren: "../assets/imgs/lideres/Cheren_sprite.jpg",
     Burgh: "../assets/imgs/lideres/Burgh_sprite.jpg",
@@ -22,9 +30,10 @@ var imagensLideres = {
 };
 
 var dadosDashboard = {
-  // dados fixos definidos pela regra de negocio
+  // Limites definidos pela regra de negócio do projeto.
   limiteLideres: 8,
   limitePokemon: 48,
+  // Preenchidos pelas funções que consultam a API.
   pokemonCadastrados: 0,
   lideres: []
 };
@@ -125,13 +134,16 @@ function montarLinhaTabela(lider) {
   return (
     "<tr>" +
       "<td>" +
-        '<div class="lider-nome">' +
+        // REQ-009: o nome é um link para a página de detalhes, com o ID real
+        // do registro. Como é um <a>, o clique e o teclado funcionam sem JS.
+        '<a class="lider-nome lider-link" href="/dashboard/detalhes-lider.html?id=' + lider.id + '"' +
+          ' title="Ver detalhes de ' + lider.nome + '">' +
           '<span class="lider-foto">' +
             '<span class="lider-inicial" aria-hidden="true">' + lider.nome.charAt(0) + "</span>" +
             '<img class="lider-sprite" src="' + lider.sprite + '" alt="Sprite de ' + lider.nome + '">' +
           "</span>" +
           "<strong>" + lider.nome + "</strong>" +
-        "</div>" +
+        "</a>" +
       "</td>" +
       "<td>" + lider.cidade + "</td>" +
       '<td><span class="tipo-pill ' + classeTipo + '">' + lider.tipo + "</span></td>" +
@@ -321,6 +333,11 @@ function renderizarGrafico() {
   });
 }
 
+/* ==========================================================================
+   REQUISIÇÕES À API
+   ========================================================================== */
+
+// Busca todos os líderes cadastrados e atualiza as três áreas da tela.
 function buscarLideres() {
     fetch("/dashboard/listar")
         .then(function (resposta) {
@@ -332,19 +349,17 @@ function buscarLideres() {
         })
         .then(function (lideres) {
 
-            // Associa cada líder à sua sprite local
+            // Associa cada líder à sprite local e aos formatos usados na tela.
             lideres.forEach(function (lider) {
                 lider.sprite = imagensLideres[lider.nome];
                 lider.ordemCadastro = lider.id;
                 lider.dataCadastro = lider.data_registro.substring(0, 10);
             });
 
-            console.table(lideres);
-
-            // Substitui os dados simulados pelos dados do banco
+            // Guarda os líderes do banco no estado usado pelas três áreas.
             dadosDashboard.lideres = lideres;
 
-            // Atualiza a tabela
+            // Só depois da resposta do servidor a tela é montada.
             renderizarTabela();
             preencherKpis();
             renderizarGrafico();
@@ -354,6 +369,7 @@ function buscarLideres() {
         });
 }
 
+// Busca apenas a quantidade total de Pokémon para a KPI correspondente.
 function buscarQuantidadePokemon() {
     fetch("/dashboard/contar-pokemon")
         .then(function (resposta) {
@@ -364,10 +380,9 @@ function buscarQuantidadePokemon() {
             return resposta.json();
         })
         .then(function (resultado) {
-            // COUNT retorna um array com um objeto
+            // O COUNT do MySQL retorna um array com um único objeto.
             dadosDashboard.pokemonCadastrados = resultado[0].quantidade;
 
-            // Atualiza as KPIs
             preencherKpis();
         })
         .catch(function (erro) {

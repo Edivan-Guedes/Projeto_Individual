@@ -13,23 +13,23 @@
 
     <link rel="stylesheet" href="./css/estilo.css">
     <link rel="stylesheet" href="./css/navbar.css">
+    <link rel="stylesheet" href="./css/componentes.css">
     <link rel="icon" href="./assets/icon/favicon2.ico">
     <link rel="preconnect" href="https://fonts.gstatic.com">
+    <script src="./js/mensagens.js"></script>
 </head>
 
 <body class="pagina-interna">
 
-    <!--Header-->
-
-    <!-- Navbar compartilhada: o componente é carregado por js/navbar.js -->
+    <!-- ================= NAVBAR COMPARTILHADA ================= -->
+    <!-- O componente components/navbar.html é carregado por js/navbar.js -->
     <div id="navbar-container"></div>
 
-
+    <!-- ================= ÁREA DE LOGIN ================= -->
     <div class="login">
+        <!-- Mensagem única desta tela: flutua sobre o cartão, no canto superior direito. -->
         <div class="alerta_erro">
-            <div class="card_erro" id="cardErro">
-                <span id="mensagem_erro"></span>
-            </div>
+            <div class="mensagem mensagem--flutuante" id="mensagem-login" role="alert" hidden></div>
         </div>
         <div class="container">
             <div class="titulo">
@@ -39,6 +39,7 @@
             <div class="card card-login">
                 <h2>Acesse sua conta</h2>
                 <span>Entre com suas credenciais da Liga</span>
+                <!-- Formulário de autenticação do administrador -->
                 <div class="formulario">
                     <div class="campo">
                         <span>E-mail:</span>
@@ -59,84 +60,84 @@
                 <div id="div_aguardar" class="loading-div">
                     <img src="./assets/circle-loading.gif" id="loading-gif">
                 </div>
-
-                <div id="div_erros_login"></div>
             </div>
         </div>
     </div>
 
-</body>
+    <!-- ================= SCRIPTS DA PÁGINA ================= -->
+    <script>
+        carregarNavbar();
+    </script>
 
-</html>
+    <script>
+        /* ==================================================================
+           AUTENTICAÇÃO DO ADMINISTRADOR
+           Confere os campos e envia as credenciais para /usuarios/autenticar.
+           Em caso de sucesso, os dados do usuário ficam na sessão do navegador
+           e a página redireciona para a Dashboard.
+           ================================================================== */
 
-<script>
-    carregarNavbar();
-</script>
+        function entrar() {
+            aguardar();
 
-<script>
+            var emailVar = email_input.value;
+            var senhaVar = senha_input.value;
+            var mensagem = document.getElementById("mensagem-login");
 
-    function entrar() {
-        aguardar();
+            // Verificação dos campos
+            if (emailVar.trim() == "" || senhaVar.trim() == "") {
+                mostrarMensagem(mensagem, "aviso", "Preencha seu e-mail e senha!");
 
-        var emailVar = email_input.value;
-        var senhaVar = senha_input.value;
+                finalizarAguardar();
+                return false;
+            }
 
-        // Verificação dos campos
-        if (emailVar.trim() == "" || senhaVar.trim() == "") {
-            cardErro.style.display = "block";
-            mensagem_erro.textContent = "Preencha seu e-mail e senha!";
+            fetch("/usuarios/autenticar", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    emailServer: emailVar,
+                    senhaServer: senhaVar
+                })
+            }).then(function (resposta) {
 
-            finalizarAguardar();
+                if (resposta.ok) {
+
+                    resposta.json().then(json => {
+                        sessionStorage.EMAIL_USUARIO = json.email;
+                        sessionStorage.NOME_USUARIO = json.nome;
+                        sessionStorage.ID_USUARIO = json.id;
+
+                        setTimeout(function () {
+                            window.location = "./dashboard/liga-dashboard.html";
+                        }, 1000); // apenas para exibir o loading
+
+                    });
+
+                } else {
+
+                    // Preserva a mensagem devolvida pelo Controller.
+                    resposta.text().then(texto => {
+                        console.error(texto);
+                        finalizarAguardar();
+                        mostrarMensagem(mensagem, "erro", texto);
+                    });
+                }
+
+            }).catch(function (erro) {
+                console.log(erro);
+
+                // Falha de conexão: o carregamento termina e o erro é informado.
+                finalizarAguardar();
+                mostrarMensagem(mensagem, "erro", "Não foi possível conectar ao servidor. Tente novamente.");
+            })
+
             return false;
         }
 
-        fetch("/usuarios/autenticar", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-                emailServer: emailVar,
-                senhaServer: senhaVar
-            })
-        }).then(function (resposta) {
-            console.log("ESTOU NO THEN DO entrar()!")
+    </script>
+</body>
 
-            if (resposta.ok) {
-                console.log(resposta);
-
-                resposta.json().then(json => {
-                    console.log(json);
-                    console.log(JSON.stringify(json));
-                    sessionStorage.EMAIL_USUARIO = json.email;
-                    sessionStorage.NOME_USUARIO = json.nome;
-                    sessionStorage.ID_USUARIO = json.id;
-
-                    setTimeout(function () {
-                        window.location = "./dashboard/liga-dashboard.html";
-                    }, 1000); // apenas para exibir o loading
-
-                });
-
-            } else {
-
-                console.log("Houve um erro ao tentar realizar o login!");
-
-                resposta.text().then(texto => {
-                    console.error(texto);
-                    finalizarAguardar(texto);
-                });
-            }
-
-        }).catch(function (erro) {
-            console.log(erro);
-        })
-
-        return false;
-    }
-
-    function sumirMensagem() {
-        cardErro.style.display = "none"
-    }
-
-</script>
+</html>

@@ -14,16 +14,41 @@ function listar(req, res) {
     });
 }
 
-function contarPokemon(req, res) {
-    dashboardModel.contarPokemon()
+function buscarLiderPorId(req, res) {
+
+    var id = req.params.id;
+
+    // Verifica se o ID é um número inteiro positivo
+    if (
+        !Number.isInteger(Number(id)) ||
+        Number(id) <= 0
+    ) {
+        return res.status(400).json({
+            erro: "ID do líder inválido."
+        });
+    }
+
+    dashboardModel.buscarLiderPorId(Number(id))
         .then(function (resultado) {
-            res.status(200).json(resultado)
+
+            if (resultado.length === 0) {
+                return res.status(404).json({
+                    erro: "Líder não encontrado."
+                });
+            }
+
+            res.status(200).json(resultado[0]);
         })
         .catch(function (erro) {
-            console.error("Erro ao contar Pokemon:", erro);
-            res.status(500).json({ erro: "Erro ao consultar Pokemon" });
+            console.error("Erro ao buscar líder:", erro);
+
+            res.status(500).json({
+                erro: "Erro ao consultar os dados do líder."
+            });
         });
 }
+
+
 
 function cadastrar(req, res) {
 
@@ -163,7 +188,7 @@ function cadastrarPokemon(req, res) {
                 .catch(function (erro) {
                     console.error("Erro ao cadastrar Pokemon:", erro);
 
-                    if(erro.code === "ER_NO_REFERENCED_ROW_2"){
+                    if (erro.code === "ER_NO_REFERENCED_ROW_2") {
                         return res.status(400).json({
                             erro: "O lider selecionado não existe."
                         });
@@ -174,7 +199,7 @@ function cadastrarPokemon(req, res) {
                     });
                 });
         })
-        .catch(function(erro){
+        .catch(function (erro) {
             console.error("Erro ao contar os pokemon do lider", erro);
 
             res.status(500).json({
@@ -182,11 +207,92 @@ function cadastrarPokemon(req, res) {
             });
         });
 
+}
+
+function contarPokemon(req, res) {
+    dashboardModel.contarPokemon()
+        .then(function (resultado) {
+            res.status(200).json(resultado)
+        })
+        .catch(function (erro) {
+            console.error("Erro ao contar Pokemon:", erro);
+            res.status(500).json({ erro: "Erro ao consultar Pokemon" });
+        });
+}
+
+
+function buscarPokemonPorLider(req, res) {
+
+    var idLider = req.params.idLider;
+
+    // Verifica se o ID do líder é válido
+    if (
+        !Number.isInteger(Number(idLider)) ||
+        Number(idLider) <= 0
+    ) {
+        return res.status(400).json({
+            erro: "ID do líder inválido."
+        });
     }
 
-module.exports = {
-                listar,
-                contarPokemon,
-                cadastrar,
-                cadastrarPokemon
+    dashboardModel.buscarPokemonPorLider(Number(idLider))
+        .then(function (resultado) {
+            res.status(200).json(resultado);
+        })
+        .catch(function (erro) {
+            console.error("Erro ao buscar Pokémon do líder:", erro);
+
+            res.status(500).json({
+                erro: "Erro ao consultar a equipe Pokémon."
+            });
+        });
+}
+
+
+function excluirLider(req, res) {
+
+    var id = req.params.id;
+
+    // Verifica se o ID é um número inteiro positivo
+    if (
+        !Number.isInteger(Number(id)) ||
+        Number(id) <= 0
+    ) {
+        return res.status(400).json({
+            erro: "ID do líder inválido."
+        });
+    }
+
+    dashboardModel.excluirLider(Number(id))
+        .then(function (resultado) {
+
+            // Verifica se algum líder foi excluído
+            if (resultado.affectedRows === 0) {
+                return res.status(404).json({
+                    erro: "Líder não encontrado."
+                });
             }
+
+            res.status(200).json({
+                mensagem: "Líder excluído com sucesso."
+            });
+        })
+        .catch(function (erro) {
+            console.error("Erro ao excluir líder:", erro);
+
+            res.status(500).json({
+                erro: "Erro ao excluir o líder."
+            });
+        });
+}
+
+
+module.exports = {
+    listar,
+    contarPokemon,
+    cadastrar,
+    cadastrarPokemon,
+    buscarLiderPorId,
+    buscarPokemonPorLider,
+    excluirLider
+}

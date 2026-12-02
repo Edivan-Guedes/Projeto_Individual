@@ -13,6 +13,12 @@
   <link rel="stylesheet" href="../css/dashboard-liga.css">
   <!-- estilos exclusivos do formulário desta página -->
   <link rel="stylesheet" href="../css/dashboard-cadastro-lideres.css">
+  <!-- componente de mensagens padronizadas (sucesso, erro e aviso) -->
+  <link rel="stylesheet" href="../css/componentes.css">
+  <!-- funções do componente de mensagens, usadas pelos scripts do formulário -->
+  <script src="../js/mensagens.js"></script>
+  <!-- funções do indicador de carregamento -->
+  <script src="../js/carregamento.js"></script>
   <!--Arquivo com validaçoes dos campos e funções de fetch-->
   <script src="../js/cadastro-lideres.js"></script>
 </head>
@@ -159,12 +165,18 @@
 
           </div>
 
-          <!-- Área discreta para o resumo das mensagens de validação. -->
-          <p class="cadastro-lider-mensagem erro" id="mensagem-formulario" role="alert" hidden></p>
+          <!-- Resumo das mensagens, no padrão único de mensagens da REQ-010. -->
+          <p class="mensagem" id="mensagem-formulario" role="alert" hidden></p>
 
           <div class="cadastro-lider-acoes">
-            <button class="btn-cadastrar" type="submit">Cadastrar</button>
+            <button class="btn-cadastrar" id="botao-cadastrar" type="submit">Cadastrar</button>
             <a class="btn-cancelar" href="/dashboard/liga-dashboard.html">Cancelar</a>
+          </div>
+
+          <!-- Indicador exibido somente durante o envio do cadastro -->
+          <div class="carregamento" id="carregamento" role="status" aria-live="polite">
+            <img class="carregamento__gif" src="../assets/imgs/gifs/loading-pokemon.gif" alt="">
+            <span>Cadastrando líder de ginásio...</span>
           </div>
 
         </form>

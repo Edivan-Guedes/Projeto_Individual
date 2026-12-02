@@ -26,13 +26,3 @@
   color: #8a8a8a;
   cursor: not-allowed;
 }
-
-/* O botão Cadastrar só é liberado quando os líderes forem carregados. */
-.btn-cadastrar:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-.btn-cadastrar:disabled:hover {
-  background-color: var(--dash-vermelho);
-}

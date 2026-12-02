@@ -19,4 +19,16 @@ router.post("/cadastrar-pokemon", function (req, res) {
     dashboardController.cadastrarPokemon(req, res);
 });
 
+router.get("/lider/:id", function (req, res) {
+    dashboardController.buscarLiderPorId(req, res);
+});
+
+router.get("/pokemon/:idLider", function (req, res) {
+    dashboardController.buscarPokemonPorLider(req, res);
+});
+
+router.delete("/lider/:id", function (req, res) {
+    dashboardController.excluirLider(req, res);
+});
+
 module.exports = router;

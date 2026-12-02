@@ -1,0 +1,459 @@
+/* ==========================================================================
+   LEAGUE SCOUT — DETALHES DO LÍDER (REQ-009)
+   Estilos exclusivos de dashboard/detalhes-lider.html.
+   A sidebar, o título, o painel e as cores dos tipos vêm de dashboard-liga.css.
+   Prioridade de layout: desktop em 1920 × 1080 (zoom 100%).
+   ========================================================================== */
+
+/* ==========================================================================
+   CABEÇALHO: TÍTULO + BOTÃO EXCLUIR
+   ========================================================================== */
+
+.detalhes-cabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 24px;
+}
+
+/* O título já tem margem própria na Dashboard; aqui quem controla é o cabeçalho. */
+.detalhes-cabecalho .dashboard-titulo {
+  margin-bottom: 0;
+  min-width: 0;
+}
+
+/* Nome do líder no título, sem estourar a linha em nomes longos. */
+#titulo-lider {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.btn-excluir {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  height: 46px;
+  padding: 0 30px;
+  border: 0;
+  border-radius: 8px;
+  background-color: var(--dash-vermelho);
+  color: #ffffff;
+  font-family: var(--fonte-titulo);
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-excluir:hover {
+  background-color: var(--dash-vermelho-escuro);
+}
+
+.btn-excluir:focus-visible {
+  outline: 3px solid var(--dash-vermelho);
+  outline-offset: 3px;
+}
+
+/* O atributo hidden precisa vencer o display acima. */
+.btn-excluir[hidden] {
+  display: none;
+}
+
+/* ==========================================================================
+   CARTÃO DO LÍDER
+   ========================================================================== */
+
+.lider-cartao {
+  display: flex;
+  align-items: center;
+  gap: 30px;
+  padding: 26px 32px;
+  border-radius: 14px;
+  background-color: var(--dash-card);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+}
+
+/* Moldura da sprite. A inicial fica atrás da imagem, como fallback. */
+.lider-cartao-foto {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 108px;
+  height: 108px;
+  border-radius: 14px;
+  background-color: #f1f1f1;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.lider-cartao-inicial {
+  color: var(--dash-vermelho-escuro);
+  font-family: var(--fonte-titulo);
+  font-size: 40px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.lider-cartao-sprite {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  width: calc(100% - 12px);
+  height: calc(100% - 12px);
+  object-fit: contain;
+  /* Mantém a aparência pixelada das sprites, sem desfoque. */
+  image-rendering: pixelated;
+}
+
+.lider-cartao-sprite[hidden] {
+  display: none;
+}
+
+/* Seis campos na mesma faixa, como no protótipo aprovado. */
+.lider-dados {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 14px 24px;
+  width: 100%;
+  margin: 0;
+  min-width: 0;
+}
+
+.lider-dado {
+  min-width: 0;
+}
+
+.lider-dado dt {
+  margin-bottom: 6px;
+  color: var(--dash-texto-suave);
+  font-family: var(--fonte-texto);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.lider-dado dd {
+  margin: 0;
+  color: #2f2f2f;
+  font-family: var(--fonte-texto);
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: break-word;
+}
+
+/* ==========================================================================
+   EQUIPE POKÉMON
+   ========================================================================== */
+
+.equipe {
+  margin-top: 28px;
+}
+
+.equipe .painel-titulo {
+  margin-bottom: 16px;
+}
+
+/* Uma única coluna de cartões horizontais, conforme a revisão do planejamento. */
+.equipe-lista {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+.pokemon-cartao {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 18px 26px;
+  border-radius: 12px;
+  background-color: var(--dash-card);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+}
+
+/* Espaço reservado da sprite mesmo antes dos arquivos serem adicionados. */
+.pokemon-foto {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 76px;
+  height: 76px;
+  border-radius: 12px;
+  background-color: #f1f1f1;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.pokemon-sprite {
+  width: 68px;
+  height: 68px;
+  object-fit: contain;
+  image-rendering: pixelated;
+  /* Enquanto os arquivos não existem, o texto alternativo não deve
+     invadir o cartão: a moldura apenas reserva o espaço da sprite. */
+  font-size: 0;
+}
+
+.pokemon-dados {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px 24px;
+  width: 100%;
+  margin: 0;
+  min-width: 0;
+}
+
+.pokemon-dado {
+  min-width: 0;
+}
+
+.pokemon-dado dt {
+  margin-bottom: 5px;
+  color: var(--dash-texto-suave);
+  font-family: var(--fonte-texto);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.pokemon-dado dd {
+  margin: 0;
+  color: #2f2f2f;
+  font-family: var(--fonte-texto);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: break-word;
+}
+
+/* Texto usado quando o tipo secundário é NULL. */
+.valor-indisponivel {
+  color: var(--dash-texto-suave);
+  font-weight: 500;
+}
+
+/* O aviso de equipe vazia usa o componente de mensagens
+   (css/componentes.css), carregado por esta página. */
+
+/* ==========================================================================
+   TIPOS ADICIONAIS DOS POKÉMON
+   dashboard-liga.css já define as cores dos sete tipos usados pelos líderes.
+   Estas regras completam os dezoito tipos para os cartões da equipe.
+   ========================================================================== */
+
+.tipo-fogo {
+  background-color: #d15b2a;
+}
+
+.tipo-planta {
+  background-color: #3f8f45;
+}
+
+.tipo-gelo {
+  background-color: #5aa6c4;
+  color: #17323d;
+}
+
+.tipo-lutador {
+  background-color: #b8422f;
+}
+
+.tipo-veneno {
+  background-color: #8a4f9e;
+}
+
+.tipo-psiquico {
+  background-color: #c2477e;
+}
+
+.tipo-pedra {
+  background-color: #8d7a3f;
+}
+
+.tipo-fantasma {
+  background-color: #5a4a86;
+}
+
+.tipo-sombrio {
+  background-color: #4a4040;
+}
+
+.tipo-aco {
+  background-color: #6f7a86;
+}
+
+.tipo-fada {
+  background-color: #c76a9b;
+}
+
+/* ==========================================================================
+   ESTADOS: CARREGANDO, ERRO E AVISOS
+   ========================================================================== */
+
+.detalhes-estado {
+  margin: 0;
+  padding: 22px 26px;
+  border-radius: 12px;
+  background-color: var(--dash-card);
+  color: var(--dash-texto-suave);
+  font-family: var(--fonte-texto);
+  font-size: 15px;
+  line-height: 1.5;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+}
+
+.detalhes-estado[hidden] {
+  display: none;
+}
+
+/* Erro e avisos usam o componente de mensagens (css/componentes.css).
+   O estado de carregamento continua com o estilo neutro definido acima. */
+
+/* Espaçamento do texto do erro; o restante do visual vem do componente. */
+#texto-erro {
+  margin: 0 0 16px;
+}
+
+.btn-voltar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  padding: 0 24px;
+  border: 1px solid #dcdcdc;
+  border-radius: 8px;
+  background-color: #ffffff;
+  color: #404040;
+  font-family: var(--fonte-titulo);
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.btn-voltar:hover {
+  background-color: #f4f4f4;
+}
+
+.btn-voltar:focus-visible {
+  outline: 3px solid var(--dash-vermelho);
+  outline-offset: 3px;
+}
+
+/* Espaçamento do aviso exibido após a falha na exclusão.
+   As cores e o ícone vêm do componente de mensagens. */
+#aviso-acao {
+  margin-top: 22px;
+}
+
+/* ==========================================================================
+   DIÁLOGO DE CONFIRMAÇÃO
+   ========================================================================== */
+
+.dialogo-exclusao {
+  width: 100%;
+  max-width: 540px;
+  padding: 30px 32px 26px;
+  border: 0;
+  border-radius: 14px;
+  background-color: #ffffff;
+  color: var(--dash-texto);
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.28);
+}
+
+.dialogo-exclusao::backdrop {
+  background-color: rgba(20, 20, 20, 0.55);
+}
+
+.dialogo-titulo {
+  margin: 0 0 12px;
+  color: #2c2c2c;
+  font-family: var(--fonte-titulo);
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.dialogo-texto {
+  margin: 0;
+  color: #4a4a4a;
+  font-family: var(--fonte-texto);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.dialogo-acoes {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 26px;
+}
+
+.btn-dialogo-cancelar,
+.btn-dialogo-excluir {
+  min-width: 132px;
+  height: 46px;
+  padding: 0 22px;
+  border-radius: 8px;
+  font-family: var(--fonte-titulo);
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-dialogo-cancelar {
+  border: 1px solid #dcdcdc;
+  background-color: #ffffff;
+  color: #404040;
+}
+
+.btn-dialogo-cancelar:hover {
+  background-color: #f4f4f4;
+}
+
+.btn-dialogo-excluir {
+  border: 0;
+  background-color: var(--dash-vermelho);
+  color: #ffffff;
+}
+
+.btn-dialogo-excluir:hover {
+  background-color: var(--dash-vermelho-escuro);
+}
+
+.btn-dialogo-cancelar:focus-visible,
+.btn-dialogo-excluir:focus-visible {
+  outline: 3px solid var(--dash-vermelho);
+  outline-offset: 3px;
+}
+
+/* ==========================================================================
+   BREAKPOINT SIMPLES PARA TELAS MENORES
+   A prioridade continua sendo 1920 × 1080; isto evita cortes em notebooks.
+   ========================================================================== */
+
+@media (max-width: 1280px) {
+  .lider-cartao {
+    gap: 22px;
+    padding: 22px 24px;
+  }
+
+  .lider-cartao-foto {
+    width: 92px;
+    height: 92px;
+  }
+
+  .lider-cartao-inicial {
+    font-size: 34px;
+  }
+
+  .lider-dados {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .pokemon-dados {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

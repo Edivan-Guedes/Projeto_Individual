@@ -1,0 +1,137 @@
+/* ==========================================================================
+   LEAGUE SCOUT — COMPONENTES REUTILIZÁVEIS (REQ-010)
+   Estilos usados por mais de uma tela da aplicação. Este arquivo é
+   carregado depois de estilo.css, para reaproveitar as fontes oficiais
+   (Montserrat e Inter) e as variáveis definidas no projeto.
+
+   Seções:
+   - Mensagens (sucesso, erro e aviso)
+   - Carregamento (GIF de Pokémon)
+   ========================================================================== */
+
+/* ==============================
+   MENSAGENS
+   Um único componente representa as três categorias da REQ-010:
+   .mensagem--sucesso → operação confirmada pelo servidor
+   .mensagem--erro    → falha ou operação que não pôde ser concluída
+   .mensagem--aviso   → orientação para o usuário
+
+   O símbolo de cada categoria é desenhado apenas com CSS (um círculo
+   colorido com o caractere), sem imagem extra e sem biblioteca.
+============================== */
+
+.mensagem {
+  position: relative;
+  display: block;
+  margin: 0;
+  padding: 14px 18px 14px 54px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  font-family: var(--fonte-texto);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* Círculo com o símbolo da categoria, sempre à esquerda do texto. */
+.mensagem::before {
+  content: "i";
+  position: absolute;
+  left: 16px;
+  top: 14px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background-color: #6f6f6f;
+  color: #ffffff;
+  font-family: var(--fonte-titulo);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 24px;
+  text-align: center;
+}
+
+/* O display: block acima sobrescreve o atributo hidden do navegador,
+   por isso a regra abaixo é necessária para esconder a mensagem. */
+.mensagem[hidden] {
+  display: none;
+}
+
+/* Sucesso: operação concluída e confirmada pelo servidor. */
+.mensagem--sucesso {
+  border-color: #b7e0c3;
+  background-color: #eef8f1;
+  color: #256b41;
+}
+
+.mensagem--sucesso::before {
+  content: "\2713";
+  background-color: #2f9e5b;
+}
+
+/* Erro: falha ou operação não concluída. */
+.mensagem--erro {
+  border-color: #f0c4c4;
+  background-color: #fdecec;
+  color: #a02020;
+}
+
+.mensagem--erro::before {
+  content: "!";
+  background-color: #e33535;
+}
+
+/* Aviso: orientação ou condição que exige atenção. */
+.mensagem--aviso {
+  border-color: #f0dcb0;
+  background-color: #fff8e8;
+  color: #8a5a0b;
+}
+
+.mensagem--aviso::before {
+  content: "i";
+  background-color: #c98a0e;
+}
+
+/* Variante flutuante usada no Login e no Cadastro de administradores.
+   A mensagem aparece sobre o cartão, no canto superior direito, mantendo
+   o posicionamento que essas duas telas já utilizavam. */
+.mensagem--flutuante {
+  position: fixed;
+  width: 280px;
+  margin-right: 10%;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+}
+
+/* ==============================
+   CARREGAMENTO
+   Indicador exibido apenas enquanto um cadastro é enviado ao servidor.
+   Fica escondido por padrão para não deslocar o formulário.
+============================== */
+
+.carregamento {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 18px;
+  font-family: var(--fonte-texto);
+  font-size: 14px;
+  color: #6f6f6f;
+}
+
+/* A classe abaixo é adicionada pelo js/carregamento.js durante o envio. */
+.carregamento--ativo {
+  display: flex;
+}
+
+.carregamento__gif {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+}
+
+/* Caso o GIF não esteja disponível, a imagem é escondida e permanece
+   apenas o texto, evitando o ícone de imagem quebrada. */
+.carregamento__gif[hidden] {
+  display: none;
+}

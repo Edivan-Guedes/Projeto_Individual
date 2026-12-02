@@ -7,6 +7,24 @@ FROM lider_ginasio ORDER BY data_registro;`;
   return database.executar(instrucaoSql);
 }
 
+function buscarLiderPorId(id) {
+  var instrucaoSql = `
+        SELECT
+            id,
+            nome,
+            sexo,
+            cidade,
+            tipo,
+            insignia,
+            data_registro
+        FROM lider_ginasio
+        WHERE id = ${id};`;
+
+    console.log("Executando a instrução SQL: \n" + instrucaoSql);
+
+    return database.executar(instrucaoSql);
+}
+
 function contarPokemon() {
   var instrucaoSql = 'SELECT COUNT(*) AS quantidade FROM pokemon;';
 
@@ -35,7 +53,7 @@ function cadastrarPokemon(nome, nivel, tipo_primario, tipo_secundario, lider_gin
   INSERT INTO pokemon 
     (nome, nivel, tipo_primario, tipo_secundario, lider_ginasio_id)
   VALUES
-    ('${nome}',${nivel},'${tipo_primario}',${tipo_secundario},${lider_ginasio_id})`;
+    ('${nome}',${nivel},'${tipo_primario}',${tipoSecundario},${lider_ginasio_id})`;
 
   console.log("Executando a instrução SQL: " + instrucaoSql);
 
@@ -62,11 +80,43 @@ function contarPokemonPorLider(lider_ginasio_id){
   return database.executar(instrucaoSql);
 }
 
+function buscarPokemonPorLider(lider_ginasio_id) {
+    var instrucaoSql = `
+        SELECT
+            id,
+            nome,
+            nivel,
+            tipo_primario,
+            tipo_secundario
+        FROM pokemon
+        WHERE lider_ginasio_id = ${lider_ginasio_id}
+        ORDER BY id;
+    `;
+
+    console.log("Executando a instrução SQL: \n" + instrucaoSql);
+
+    return database.executar(instrucaoSql);
+}
+
+function excluirLider(id) {
+    var instrucaoSql = `
+        DELETE FROM lider_ginasio
+        WHERE id = ${id};
+    `;
+
+    console.log("Executando a instrução SQL: \n" + instrucaoSql);
+
+    return database.executar(instrucaoSql);
+}
+
 module.exports = {
   listar,
   contarPokemon,
   cadastrar,
   contarLideres,
   cadastrarPokemon,
-  contarPokemonPorLider
+  contarPokemonPorLider,
+  buscarLiderPorId,
+  buscarPokemonPorLider,
+  excluirLider
 }

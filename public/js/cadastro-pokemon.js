@@ -1,10 +1,18 @@
 /* ==========================================================================
    LEAGUE SCOUT — CADASTRO DE POKÉMON (REQ-008)
-   Carga dos líderes, validações simples e controle do envio.
+   Carga dos líderes, validações do formulário, envio para a API e mensagens.
 
-   Nesta etapa NÃO há integração com o back-end para o cadastro de Pokémon:
-   nenhum POST é feito e nenhum registro é gravado. O envio permanece
-   interrompido até que a rota de cadastro seja implementada no MVC.
+   O formulário só é liberado depois que o GET /dashboard/listar responde.
+   Se não houver líderes ou a consulta falhar, o envio continua bloqueado
+   e o usuário recebe uma orientação abaixo do campo.
+
+   Seções:
+   - Constantes
+   - Mensagens
+   - Validações
+   - Líderes (GET /dashboard/listar)
+   - Envio para a API (POST /dashboard/cadastrar-pokemon)
+   - Inicialização
    ========================================================================== */
 
 // Os 18 tipos disponíveis nos seletores, na mesma nomenclatura da REQ-007.
@@ -38,12 +46,7 @@ function limparErros() {
   });
 
   var resumo = document.getElementById("mensagem-formulario");
-  resumo.textContent = "";
-  resumo.hidden = true;
-
-  // A área também está preparada para a resposta de sucesso da futura integração.
-  resumo.classList.remove("sucesso");
-  resumo.classList.add("erro");
+  esconderMensagem(resumo);
 
   primeiroCampoInvalido = null;
 }
@@ -167,10 +170,7 @@ function validarFormulario() {
 function exibirResumoDeErros() {
   var resumo = document.getElementById("mensagem-formulario");
 
-  resumo.classList.remove("sucesso");
-  resumo.classList.add("erro");
-  resumo.textContent = "Verifique os campos destacados antes de continuar.";
-  resumo.hidden = false;
+  mostrarMensagem(resumo, "aviso", "Verifique os campos destacados antes de continuar.");
 
   if (primeiroCampoInvalido !== null) {
     primeiroCampoInvalido.focus();
@@ -185,7 +185,7 @@ function exibirResumoDeErros() {
 function carregarLideres() {
   var select = document.getElementById("campo-lider");
   var dica = document.getElementById("dica-lider");
-  var botao = document.querySelector(".btn-cadastrar");
+  var botao = document.getElementById("botao-cadastrar");
 
   // Enquanto a consulta acontece, o cadastro fica bloqueado.
   select.disabled = true;
@@ -237,6 +237,11 @@ function carregarLideres() {
     });
 }
 
+/* ==========================================================================
+   ENVIO PARA A API (POST /dashboard/cadastrar-pokemon)
+   ========================================================================== */
+
+// Lê os campos já validados do formulário e monta o objeto enviado à API.
 function coletarDados() {
   var tipoSecundario = document.getElementById("campo-tipo-secundario").value;
 
@@ -250,10 +255,16 @@ function coletarDados() {
 }
 
 
+// Envia o Pokémon para o servidor e exibe o resultado.
 function cadastrarPokemon() {
 
   var dados = coletarDados();
   var mensagem = document.getElementById("mensagem-formulario");
+  var botao = document.getElementById("botao-cadastrar");
+
+  // Bloqueia o botão e exibe o GIF enquanto o servidor responde.
+  botao.disabled = true;
+  mostrarCarregamento();
 
   fetch("/dashboard/cadastrar-pokemon", {
     method: "POST",
@@ -276,21 +287,21 @@ function cadastrarPokemon() {
     })
     .then(function (resultado) {
 
-      mensagem.classList.remove("erro");
-      mensagem.classList.add("sucesso");
-      mensagem.textContent = "Pokémon cadastrado com sucesso!";
-      mensagem.hidden = false;
+      mostrarMensagem(mensagem, "sucesso", "Pokémon cadastrado com sucesso!");
 
       document.getElementById("form-cadastro-pokemon").reset();
     })
     .catch(function (erro) {
 
-      mensagem.classList.remove("sucesso");
-      mensagem.classList.add("erro");
-      mensagem.textContent = erro.message;
-      mensagem.hidden = false;
+      mostrarMensagem(mensagem, "erro", erro.message);
 
       console.error("Erro ao cadastrar Pokémon:", erro);
+    })
+    .finally(function () {
+
+      // Termina o carregamento e libera um novo envio, com ou sem erro.
+      esconderCarregamento();
+      botao.disabled = false;
     });
 }
 
@@ -299,6 +310,7 @@ function cadastrarPokemon() {
    INICIALIZAÇÃO
    ========================================================================== */
 
+// Liga os eventos do formulário e inicia a carga dos líderes.
 function iniciarFormulario() {
   var form = document.getElementById("form-cadastro-pokemon");
   var campos = form.querySelectorAll("input, select");
@@ -319,6 +331,11 @@ function iniciarFormulario() {
 
   form.addEventListener("submit", function (evento) {
     evento.preventDefault();
+
+    // Enquanto uma requisição estiver em andamento, novos envios são ignorados.
+    if (envioEmAndamento) {
+      return;
+    }
 
     if (!validarFormulario()) {
       exibirResumoDeErros();

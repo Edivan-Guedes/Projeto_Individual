@@ -1,8 +1,16 @@
 /* ==========================================================================
    LEAGUE SCOUT — DASHBOARD ADMINISTRATIVA (REQ-005)
    Estilos exclusivos de dashboard/liga-dashboard.html.
-   Não altera a Home, a navbar, o footer nem as páginas legadas da AquaTech.
+   Não altera a Home, a navbar nem o footer.
    Prioridade de layout: desktop em 1920 × 1080 (zoom 100%).
+
+   Seções:
+   - Variáveis da Dashboard
+   - Estrutura e sidebar
+   - Topo da página
+   - KPIs
+   - Tabela de líderes
+   - Gráfico e estados vazios
    ========================================================================== */
 
 :root {
@@ -409,6 +417,24 @@ body.pagina-dashboard {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+/* REQ-009: o nome do líder é um link para a página de detalhes.
+   A classe .lider-nome continua fornecendo o layout em linha. */
+.lider-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.lider-link:hover strong {
+  color: var(--dash-vermelho-escuro);
+  text-decoration: underline;
+}
+
+.lider-link:focus-visible {
+  outline: 3px solid var(--dash-vermelho);
+  outline-offset: 3px;
+  border-radius: 8px;
 }
 
 /* Moldura circular da sprite. O fundo claro aparece caso a imagem falhe. */

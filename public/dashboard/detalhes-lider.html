@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>League Scout | Detalhes do líder</title>
+  <link rel="shortcut icon" href="../assets/icon/favicon2.ico" type="image/x-icon">
+
+  <!-- estilo.css fornece as fontes oficiais (Montserrat/Inter) e as variáveis do projeto -->
+  <link rel="stylesheet" href="../css/estilo.css">
+  <!-- dashboard-liga.css fornece a sidebar, o título, as superfícies e as cores dos tipos -->
+  <link rel="stylesheet" href="../css/dashboard-liga.css">
+  <!-- estilos exclusivos desta página: cartão do líder, equipe e diálogo de exclusão -->
+  <link rel="stylesheet" href="../css/dashboard-detalhes-lider.css">
+  <!-- componente de mensagens padronizadas (sucesso, erro e aviso) -->
+  <link rel="stylesheet" href="../css/componentes.css">
+</head>
+
+<body class="pagina-dashboard">
+
+  <div class="dashboard-layout">
+
+    <!-- ================= SIDEBAR ================= -->
+    <aside class="sidebar">
+      <a class="sidebar-logo" href="../index.html" title="Voltar para a Home">
+        <img src="../assets/imgs/logotipo.png" alt="League Scout">
+      </a>
+
+      <nav class="sidebar-nav" aria-label="Navegação da dashboard">
+        <ul>
+          <li>
+            <!-- Esta página pertence à seção de líderes, por isso o item fica ativo. -->
+            <a class="sidebar-link ativo" href="/dashboard/liga-dashboard.html" aria-current="page">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                <circle cx="9" cy="7" r="4"></circle>
+                <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+              </svg>
+              Líderes
+            </a>
+          </li>
+          <li>
+            <a class="sidebar-link rotulo-longo" href="/dashboard/cadastro-lideres.html">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                <circle cx="9" cy="7" r="4"></circle>
+                <path d="M19 8v6"></path>
+                <path d="M22 11h-6"></path>
+              </svg>
+              Cadastrar Líderes
+            </a>
+          </li>
+          <li>
+            <a class="sidebar-link rotulo-longo" href="/dashboard/cadastro-pokemon.html">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                aria-hidden="true">
+                <circle cx="12" cy="12" r="9"></circle>
+                <path d="M3 12h18"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+              Cadastrar Pokémon
+            </a>
+          </li>
+        </ul>
+      </nav>
+    </aside>
+
+    <!-- ================= CONTEÚDO PRINCIPAL ================= -->
+    <main class="dashboard-main">
+
+      <!-- Cabeçalho: nome do líder como título e ação de exclusão à direita. -->
+      <header class="dashboard-header detalhes-cabecalho">
+        <h1 class="dashboard-titulo">
+          <span class="dashboard-titulo-barra" aria-hidden="true"></span>
+          <span id="titulo-lider">Detalhes do líder</span>
+        </h1>
+
+        <!-- Só aparece depois que o líder é encontrado na consulta. -->
+        <button class="btn-excluir" id="btn-excluir" type="button" hidden>Excluir</button>
+      </header>
+
+      <!-- ================= ESTADO: CARREGANDO ================= -->
+      <p class="detalhes-estado" id="estado-carregando" role="status">
+        Carregando dados do líder...
+      </p>
+
+      <!-- ================= ESTADO: ERRO / ID INVÁLIDO / NÃO ENCONTRADO ================= -->
+      <div class="mensagem mensagem--erro" id="estado-erro" role="alert" hidden>
+        <p id="texto-erro"></p>
+        <a class="btn-voltar" href="/dashboard/liga-dashboard.html">Voltar para a Dashboard</a>
+      </div>
+
+      <!-- ================= CONTEÚDO DO LÍDER ================= -->
+      <div id="conteudo-lider" hidden>
+
+        <!-- Cartão do líder: sprite à esquerda e dados na mesma faixa horizontal. -->
+        <section class="lider-cartao" aria-labelledby="titulo-lider">
+          <div class="lider-cartao-foto">
+            <!-- A inicial aparece caso a sprite não exista ou não carregue. -->
+            <span class="lider-cartao-inicial" id="lider-inicial" aria-hidden="true"></span>
+            <img class="lider-cartao-sprite" id="lider-sprite" alt="" hidden>
+          </div>
+
+          <dl class="lider-dados">
+            <div class="lider-dado">
+              <dt>Nome</dt>
+              <dd id="lider-nome">—</dd>
+            </div>
+            <div class="lider-dado">
+              <dt>Sexo</dt>
+              <dd id="lider-sexo">—</dd>
+            </div>
+            <div class="lider-dado">
+              <dt>Tipo</dt>
+              <dd><span class="tipo-pill" id="lider-tipo">—</span></dd>
+            </div>
+            <div class="lider-dado">
+              <dt>Insígnia</dt>
+              <dd id="lider-insignia">—</dd>
+            </div>
+            <div class="lider-dado">
+              <dt>Cidade</dt>
+              <dd id="lider-cidade">—</dd>
+            </div>
+            <div class="lider-dado">
+              <dt>Data de registro</dt>
+              <dd id="lider-data">—</dd>
+            </div>
+          </dl>
+        </section>
+
+        <!-- Equipe Pokémon do líder. -->
+        <section class="equipe" aria-labelledby="titulo-equipe">
+          <h2 class="painel-titulo" id="titulo-equipe">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              aria-hidden="true">
+              <circle cx="12" cy="12" r="9"></circle>
+              <path d="M3 12h18"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+            Equipe Pokémon
+          </h2>
+
+          <!-- Os cartões são criados pelo JavaScript quando a consulta existir. -->
+          <div class="equipe-lista" id="equipe-lista"></div>
+
+          <!-- Mensagem de equipe vazia: o componente define as cores e o ícone. -->
+          <p class="mensagem" id="equipe-aviso" hidden></p>
+        </section>
+
+      </div>
+
+      <!-- Falha ao excluir: usa o componente de mensagem no modo erro. -->
+      <p class="mensagem" id="aviso-acao" role="status" hidden></p>
+
+    </main>
+  </div>
+
+  <!-- ================= CONFIRMAÇÃO DE EXCLUSÃO ================= -->
+  <dialog class="dialogo-exclusao" id="dialogo-exclusao" aria-labelledby="dialogo-titulo"
+    aria-describedby="dialogo-texto">
+    <h2 class="dialogo-titulo" id="dialogo-titulo">Excluir líder</h2>
+
+    <p class="dialogo-texto" id="dialogo-texto">
+      Tem certeza de que deseja excluir este líder? Todos os Pokémon vinculados a ele
+      também serão excluídos. Esta ação não poderá ser desfeita.
+    </p>
+
+    <div class="dialogo-acoes">
+      <button class="btn-dialogo-cancelar" id="btn-cancelar-exclusao" type="button" autofocus>
+        Cancelar
+      </button>
+      <button class="btn-dialogo-excluir" id="btn-confirmar-exclusao" type="button">
+        Excluir
+      </button>
+    </div>
+  </dialog>
+
+  <!-- Componente de mensagens e lógica da página -->
+  <script src="../js/mensagens.js"></script>
+  <script src="../js/detalhes-lider.js"></script>
+</body>
+
+</html>

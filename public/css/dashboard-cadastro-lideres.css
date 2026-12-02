@@ -80,31 +80,10 @@
   display: none;
 }
 
-/* Resumo das mensagens de validação. */
-.cadastro-lider-mensagem {
-  margin: 26px 0 0;
-  padding: 12px 16px;
-  border: 1px solid transparent;
-  border-radius: 8px;
-  font-family: var(--fonte-texto);
-  font-size: 14px;
-  line-height: 1.4;
-}
-
-.cadastro-lider-mensagem.erro {
-  border-color: #f3c9c9;
-  background-color: var(--dash-rosa);
-  color: var(--dash-vermelho-escuro);
-}
-
-.cadastro-lider-mensagem.sucesso {
-    background-color: #E8F5E9;
-    border-color: #A5D6A7;
-    color: #2E7D32;
-}
-
-.cadastro-lider-mensagem[hidden] {
-  display: none;
+/* Espaçamento do resumo de mensagens dentro do formulário.
+   O visual (cores e ícone) vem de css/componentes.css. */
+#mensagem-formulario {
+  margin-top: 26px;
 }
 
 /* Ações do formulário. */
@@ -140,6 +119,16 @@
 
 .btn-cadastrar:hover {
   background-color: var(--dash-vermelho-escuro);
+}
+
+/* Botão bloqueado durante o envio ou enquanto os líderes carregam. */
+.btn-cadastrar:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.btn-cadastrar:disabled:hover {
+  background-color: var(--dash-vermelho);
 }
 
 .btn-cancelar {

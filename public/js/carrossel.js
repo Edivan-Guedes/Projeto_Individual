@@ -4,11 +4,17 @@
    Os dados dos líderes são consultados pela API.
    As imagens continuam armazenadas localmente.
    Navegação circular entre os líderes cadastrados.
+
+   Seções:
+   - Configuração (imagens e cores)
+   - Estado e inicialização
+   - Navegação
+   - Renderização dos cards
+   - Requisição à API
    ============================================================ */
 
-// Fonte única dos dados dos cards. Roxie não faz parte desta
-// etapa: ela será incluída depois pela simulação de cadastro.
-
+/* Mapa entre o nome do líder (como está no banco) e o retrato local.
+   Líderes sem imagem cadastrada exibem o nome no lugar da foto. */
 var imagensLideres = {
     Cheren: "/assets/imgs/lideres/Cheren.webp",
     Burgh: "/assets/imgs/lideres/Burgh.webp",
@@ -41,6 +47,7 @@ var indiceAtual = 0;
 var palco;
 var statusCarrossel;
 
+// Consulta os líderes no banco e inicia o carrossel.
 function buscarLideres() {
     fetch("/dashboard/listar")
         .then(function (resposta) {
@@ -56,8 +63,6 @@ function buscarLideres() {
             lideres.forEach(function (lider) {
                 lider.imagem = imagensLideres[lider.nome];
             });
-
-            console.table(lideres);
 
             // Inicializa o carrossel com os dados do banco
             iniciarCarrossel(lideres);
@@ -216,5 +221,5 @@ function criarLinhaDado(rotulo, valor, cor) {
   return linha;
 }
 
-// Inicia o carrossel com os dados simulados.
+// Ponto de entrada: busca os líderes assim que a Home é carregada.
 buscarLideres();

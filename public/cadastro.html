@@ -12,21 +12,23 @@
 
   <link rel="stylesheet" href="./css/estilo.css" />
   <link rel="stylesheet" href="./css/navbar.css" />
+  <link rel="stylesheet" href="./css/componentes.css" />
   <link rel="icon" href="./assets/icon/favicon2.ico" />
   <link rel="preconnect" href="https://fonts.gstatic.com" />
+  <script src="./js/mensagens.js"></script>
+  <script src="./js/carregamento.js"></script>
 </head>
 
 <body class="pagina-interna">
-  <!--header inicio-->
-  <!-- Navbar compartilhada: o componente é carregado por js/navbar.js -->
+  <!-- ================= NAVBAR COMPARTILHADA ================= -->
+  <!-- O componente components/navbar.html é carregado por js/navbar.js -->
   <div id="navbar-container"></div>
-  <!--header fim-->
 
+  <!-- ================= ÁREA DE CADASTRO ================= -->
   <div class="cadastro">
+    <!-- Mensagem única desta tela: flutua sobre o cartão, no canto superior direito. -->
     <div class="alerta_erro">
-      <div class="card_erro" id="cardErro">
-        <span id="mensagem_erro"></span>
-      </div>
+      <div class="mensagem mensagem--flutuante" id="mensagem-cadastro" role="alert" hidden></div>
     </div>
     <div class="container">
 
@@ -56,102 +58,115 @@
             <span>Confirmação da Senha:</span>
             <input id="confirmacao_senha_input" type="password" placeholder="******" />
           </div>
-          <button class="botao" onclick="cadastrar()">Cadastrar</button>
-        </div>
-        <div id="div_aguardar" class="loading-div">
-          <img src="./assets/circle-loading.gif" id="loading-gif" />
+          <button class="botao" id="botao-cadastrar" onclick="cadastrar()">Cadastrar</button>
         </div>
 
-        <div id="div_erros_login"></div>
+        <!-- Indicador exibido somente durante o envio do cadastro -->
+        <div class="carregamento" id="carregamento" role="status" aria-live="polite">
+          <img class="carregamento__gif" src="./assets/imgs/gifs/loading-pokemon.gif" alt="">
+          <span>Cadastrando administrador...</span>
+        </div>
       </div>
     </div>
   </div>
 
+  <!-- ================= SCRIPTS DA PÁGINA ================= -->
   <script src="/js/navbar.js"></script>
   <script>
     carregarNavbar();
   </script>
+
+  <script>
+    /* ======================================================================
+       CADASTRO DE ADMINISTRADORES
+       Valida os campos no navegador e envia os dados para /usuarios/cadastrar.
+       ====================================================================== */
+
+    function cadastrar() {
+
+      // Um envio por vez: clique repetido no botão é ignorado.
+      if (envioEmAndamento) {
+          return false;
+      }
+
+      var nomeVar = nome_input.value;
+      var emailVar = email_input.value;
+      var senhaVar = senha_input.value;
+      var confirmacaoSenhaVar = confirmacao_senha_input.value;
+      var mensagem = document.getElementById("mensagem-cadastro");
+      var botao = document.getElementById("botao-cadastrar");
+
+      // Verificando campos vazios
+      if (
+          nomeVar.trim() == "" ||
+          emailVar.trim() == "" ||
+          senhaVar.trim() == "" ||
+          confirmacaoSenhaVar.trim() == ""
+      ) {
+          mostrarMensagem(mensagem, "aviso", "Preencha todos os campos!");
+
+          return false;
+      }
+
+      // Verificando confirmação de senha
+      if (senhaVar != confirmacaoSenhaVar) {
+          mostrarMensagem(mensagem, "erro", "As senhas não coincidem!");
+
+          return false;
+      }
+
+      // Enviando os dados ao Controller
+      botao.disabled = true;
+      mostrarCarregamento();
+
+      fetch("/usuarios/cadastrar", {
+          method: "POST",
+          headers: {
+              "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+              nomeServer: nomeVar,
+              emailServer: emailVar,
+              senhaServer: senhaVar
+          })
+      })
+      .then(function (resposta) {
+
+          if (resposta.ok) {
+
+              mostrarMensagem(mensagem, "sucesso",
+                  "Cadastro realizado com sucesso! Redirecionando para o Login...");
+
+              setTimeout(function () {
+                  window.location = "login.html";
+              }, 2000);
+
+          } else {
+              // Recupera a mensagem enviada pelo Controller
+              return resposta.text().then(function (texto) {
+                  throw new Error(texto || "Erro ao realizar cadastro!");
+              });
+          }
+
+      })
+      .catch(function (erro) {
+
+          console.error("Erro:", erro);
+
+          mostrarMensagem(mensagem, "erro", erro.message);
+
+      })
+      .finally(function () {
+
+          // Termina o carregamento em caso de sucesso ou de falha.
+          esconderCarregamento();
+          botao.disabled = false;
+
+      });
+
+      return false;
+    }
+  </script>
 </body>
 
 </html>
-
-<script>
-
-  function cadastrar() {
-
-    var nomeVar = nome_input.value;
-    var emailVar = email_input.value;
-    var senhaVar = senha_input.value;
-    var confirmacaoSenhaVar = confirmacao_senha_input.value;
-
-    // Verificando campos vazios
-    if (
-        nomeVar.trim() == "" ||
-        emailVar.trim() == "" ||
-        senhaVar.trim() == "" ||
-        confirmacaoSenhaVar.trim() == ""
-    ) {
-        cardErro.style.display = "block";
-        mensagem_erro.innerHTML = "Preencha todos os campos!";
-
-        return false;
-    }
-
-    // Verificando confirmação de senha
-    if (senhaVar != confirmacaoSenhaVar) {
-        cardErro.style.display = "block";
-        mensagem_erro.innerHTML = "As senhas não coincidem!";
-
-        return false;
-    }
-
-    // Enviando os dados ao Controller
-    fetch("/usuarios/cadastrar", {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-            nomeServer: nomeVar,
-            emailServer: emailVar,
-            senhaServer: senhaVar
-        })
-    })
-    .then(function (resposta) {
-
-        console.log("Resposta:", resposta);
-
-        if (resposta.ok) {
-
-            cardErro.style.display = "block";
-            mensagem_erro.innerHTML =
-                "Cadastro realizado com sucesso! Redirecionando para o Login...";
-
-            setTimeout(function () {
-                window.location = "login.html";
-            }, 2000);
-
-        } else {
-            // Recupera a mensagem enviada pelo Controller
-            return resposta.text().then(function (mensagem) {
-                throw new Error(mensagem || "Erro ao realizar cadastro!");
-            });
-        }
-
-    })
-    .catch(function (erro) {
-
-        console.error("Erro:", erro);
-
-        cardErro.style.display = "block";
-        mensagem_erro.textContent = erro.message;
-
-    });
-
-    return false;
-}
-
-  function sumirMensagem() {
-    cardErro.style.display = "none";
-  }
-</script>

@@ -1,10 +1,17 @@
 /* ==========================================================================
    LEAGUE SCOUT — CADASTRO DE LÍDERES (REQ-007)
-   Validações simples do formulário, feitas apenas no navegador.
+   Validações do formulário no navegador, envio para a API e mensagens.
 
-   Nesta etapa NÃO há integração com o back-end: nenhum fetch é feito e
-   nenhum líder é gravado. O envio permanece bloqueado até que a rota de
-   cadastro seja implementada no MVC pelo responsável pelo projeto.
+   O envio acontece em duas etapas: primeiro o formulário é validado
+   localmente; se estiver correto, os dados são enviados por POST para
+   /dashboard/cadastrar. Nenhum campo é limpo antes da confirmação do servidor.
+
+   Seções:
+   - Constantes
+   - Mensagens
+   - Validações
+   - Envio para a API
+   - Inicialização
    ========================================================================== */
 
 // Os 18 tipos disponíveis no seletor, na ordem definida na REQ-007.
@@ -38,11 +45,7 @@ function limparErros() {
   });
 
   var resumo = document.getElementById("mensagem-formulario");
-  resumo.textContent = "";
-  resumo.hidden = true;
-
-  resumo.classList.remove("sucesso");
-  resumo.classList.add("erro");
+  esconderMensagem(resumo);
 
   primeiroCampoInvalido = null;
 }
@@ -162,8 +165,7 @@ function validarFormulario() {
 function exibirResumoDeErros() {
   var resumo = document.getElementById("mensagem-formulario");
 
-  resumo.textContent = "Verifique os campos destacados antes de continuar.";
-  resumo.hidden = false;
+  mostrarMensagem(resumo, "aviso", "Verifique os campos destacados antes de continuar.");
 
   if (primeiroCampoInvalido !== null) {
     primeiroCampoInvalido.focus();
@@ -171,9 +173,10 @@ function exibirResumoDeErros() {
 }
 
 /* ==========================================================================
-   INICIALIZAÇÃO
+   ENVIO PARA A API
    ========================================================================== */
 
+// Envia os dados já validados para o servidor e exibe o resultado.
 function cadastrar() {
     var nome = document.getElementById("campo-nome").value.trim();
     var sexo = document.getElementById("campo-sexo").value;
@@ -192,6 +195,12 @@ function cadastrar() {
         vitorias: vitorias,
         derrotas: derrotas
     };
+
+    var botao = document.getElementById("botao-cadastrar");
+
+    // Bloqueia o botão e exibe o GIF enquanto o servidor responde.
+    botao.disabled = true;
+    mostrarCarregamento();
 
     fetch("/dashboard/cadastrar", {
         method: "POST",
@@ -212,25 +221,29 @@ function cadastrar() {
     .then(function(resultado) {
         var mensagem = document.getElementById("mensagem-formulario");
 
-        mensagem.classList.remove("erro");
-        mensagem.classList.add("sucesso");
-        mensagem.textContent = "Líder cadastrado com sucesso!";
-        mensagem.hidden = false;
+        mostrarMensagem(mensagem, "sucesso", "Líder cadastrado com sucesso!");
 
         document.getElementById("form-cadastro-lider").reset();
     })
     .catch(function(erro) {
         var mensagem = document.getElementById("mensagem-formulario");
 
-        mensagem.classList.remove("sucesso");
-        mensagem.classList.add("erro");
-        mensagem.textContent = erro.message;
-        mensagem.hidden = false;
+        mostrarMensagem(mensagem, "erro", erro.message);
 
         console.error("Erro ao cadastrar líder:", erro);
+    })
+    .finally(function() {
+        // Termina o carregamento e libera um novo envio, com ou sem erro.
+        esconderCarregamento();
+        botao.disabled = false;
     });
 }
 
+/* ==========================================================================
+   INICIALIZAÇÃO
+   ========================================================================== */
+
+// Liga os eventos de limpeza de erro e de envio do formulário.
 function iniciarFormulario() {
   var form = document.getElementById("form-cadastro-lider");
   var campos = form.querySelectorAll("input, select");
@@ -246,10 +259,15 @@ function iniciarFormulario() {
     });
   });
 
-  // O envio é sempre interrompido nesta etapa: ainda não existe rota de
-  // cadastro no MVC. Os valores digitados permanecem no formulário.
+  // O envio só acontece depois da validação local. Se algum campo estiver
+  // incorreto, a requisição nem é iniciada e os valores digitados permanecem.
   form.addEventListener("submit", function (evento) {
     evento.preventDefault();
+
+    // Enquanto uma requisição estiver em andamento, novos envios são ignorados.
+    if (envioEmAndamento) {
+      return;
+    }
 
     if (!validarFormulario()) {
         exibirResumoDeErros();
